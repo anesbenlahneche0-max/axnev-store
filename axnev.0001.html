@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>axnev | متجر النظارات الرياضية</title>
+  <style>
+    :root {
+      --bg-dark: #090612;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --purple: #9333ea;
+      --green: #10b981;
+      --gradient: linear-gradient(135deg, #9333ea, #10b981);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(147, 51, 234, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.20), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 5%;
+      background: rgba(9, 6, 18, 0.75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .cart-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+      padding: 10px 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.25s;
+    }
+
+    .cart-btn:hover { border-color: var(--green); transform: translateY(-2px); }
+
+    .cart-count {
+      background: var(--gradient);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+    }
+
+    .hero { text-align: center; padding: 70px 20px 40px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 14px; }
+    .hero h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px; }
+
+    .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+    .filter-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.25s;
+      font-weight: 600;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--gradient); border-color: transparent; }
+
+    .container { max-width: 1150px; margin: 0 auto; padding: 0 20px 80px; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+    .card:hover { transform: translateY(-6px); border-color: rgba(147, 51, 234, 0.5); }
+
+    .img-box {
+      height: 180px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-glass);
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border-glass);
+    }
+    .glasses-preview {
+      width: 160px;
+      height: 60px;
+      border-radius: 12px 12px 35px 35px;
+      border: 4px solid #fff;
+      position: relative;
+      transition: 0.3s;
+    }
+    .glasses-preview::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 24px;
+      background: #0d0a16;
+      border-radius: 14px 14px 0 0;
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 1.2rem; font-weight: 700; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--green); }
+    .card-desc { color: var(--text-muted); font-size: 0.9rem; }
+    .colors-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      transition: 0.2s;
+    }
+    .swatch.selected { transform: scale(1.2); border-color: #fff; box-shadow: 0 0 10px var(--green); }
+
+    .add-btn {
+      margin-top: auto;
+      background: var(--gradient);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .cart-overlay.open { display: flex; }
+
+    .cart-panel {
+      width: min(410px, 100%);
+      background: #120c21;
+      border-right: 1px solid var(--border-glass);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+    }
+    .cart-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .close-btn { background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .cart-items { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .cart-item {
+      background: var(--card-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .remove-btn { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem; }
+
+    .checkout-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-glass);
+    }
+    .checkout-form label { font-size: 0.85rem; color: var(--text-muted); }
+    .checkout-input, .checkout-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .checkout-select option { background: #120c21; color: var(--text-main); }
+    .form-error { color: #f87171; font-size: 0.85rem; min-height: 18px; }
+    .cart-footer { border-top: 1px solid var(--border-glass); padding-top: 16px; margin-top: auto; }
+    .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 14px; }
+    .checkout-btn {
+      width: 100%;
+      background: var(--gradient);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">axnev</div>
+    <button class="cart-btn" type="button" onclick="toggleCart()">
+      🛒 السلة <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <h1>رؤية أوضح مع <span>axnev</span></h1>
+    <p>نظارات رياضية عصرية بـ 3 فئات مميزة وألوان متنوعة تناسب أسلوبك.</p>
+    <div class="filters">
+      <button class="filter-btn active" type="button" onclick="filterProducts('all', this)">الكل (3 أنواع)</button>
+      <button class="filter-btn" type="button" onclick="filterProducts('type1', this)">النوع 1 — 1200 DA</button>
+      <button class="filter-btn" type="button" onclick="filterProducts('type2', this)">النوع 2 — 1500 DA</button>
+      <button class="filter-btn" type="button" onclick="filterProducts('type3', this)">النوع 3 — 2000 DA</button>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+
+  <div class="cart-overlay" id="cartOverlay" onclick="handleOverlayClick(event)">
+    <div class="cart-panel">
+      <div class="cart-panel-header">
+        <h2>سلة التسوق</h2>
+        <button class="close-btn" type="button" onclick="toggleCart()">×</button>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <p style="color: var(--text-muted); text-align: center;">السلة فارغة حالياً</p>
+      </div>
+
+      <div class="checkout-form" id="checkoutForm">
+        <div>
+          <label for="customerName">الاسم الكامل *</label>
+          <input class="checkout-input" id="customerName" type="text" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div>
+          <label for="customerPhone">رقم الهاتف *</label>
+          <input class="checkout-input" id="customerPhone" type="tel" placeholder="مثال: 0550123456">
+        </div>
+        <div>
+          <label for="customerWilaya">الولاية *</label>
+          <select class="checkout-select" id="customerWilaya">
+            <option value="">اختر الولاية...</option>
+          </select>
+        </div>
+        <div>
+          <label for="customerCommune">البلدية *</label>
+          <input class="checkout-input" id="customerCommune" type="text" placeholder="أدخل البلدية">
+        </div>
+        <div class="form-error" id="formError"></div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>المجموع:</span>
+          <span id="cartTotal">0 DA</span>
+        </div>
+        <button class="checkout-btn" type="button" onclick="checkout()">تأكيد الطلب عبر واتساب</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const WHATSAPP_PHONE = '213796977828';
+
+    const WILAYAS = [
+      '01 - أدرار', '02 - الشلف', '03 - الأغواط', '04 - أم البواقي', '05 - باتنة',
+      '06 - بجاية', '07 - بسكرة', '08 - بشار', '09 - البليدة', '10 - البويرة',
+      '11 - تمنراست', '12 - تبسة', '13 - تلمسان', '14 - تيارت', '15 - تيزي وزو',
+      '16 - الجزائر', '17 - الجلفة', '18 - جيجل', '19 - سطيف', '20 - سعيدة',
+      '21 - سكيكدة', '22 - سيدي بلعباس', '23 - عنابة', '24 - قالمة', '25 - قسنطينة',
+      '26 - المدية', '27 - مستغانم', '28 - المسيلة', '29 - معسكر', '30 - ورقلة',
+      '31 - وهران', '32 - البيض', '33 - إليزي', '34 - برج بوعريريج', '35 - بومرداس',
+      '36 - الطارف', '37 - تندوف', '38 - تيسمسيلت', '39 - الوادي', '40 - خنشلة',
+      '41 - سوق أهراس', '42 - تيبازة', '43 - ميلة', '44 - عين الدفلى', '45 - النعامة',
+      '46 - عين تموشنت', '47 - غرداية', '48 - غليزان', '49 - تيميمون', '50 - برج باجي مختار',
+      '51 - أولاد جلال', '52 - بني عباس', '53 - عين صالح', '54 - عين قزام', '55 - تقرت',
+      '56 - جانت', '57 - المغير', '58 - المنيعة', '59 - أفلو', '60 - بريكة',
+      '61 - القنطرة', '62 - بئر العاتر', '63 - العريشة', '64 - قصر الشلالة', '65 - عين وسارة',
+      '66 - مسعد', '67 - قصر البخاري', '68 - بوسعادة', '69 - الأبيض سيدي الشيخ'
+    ];
+
+    const products = [
+      {
+        id: 'type1',
+        name: 'axnev — النوع 1',
+        price: 1200,
+        desc: 'تصميم خفيف ومريح للاستخدام اليومي، متوفر بـ 3 ألوان.',
+        colors: [
+          { name: 'أسود كلاسيكي', bg: 'linear-gradient(135deg, #1e293b, #020617)', frame: '#111827' },
+          { name: 'بنفسجي / أزرق', bg: 'linear-gradient(135deg, #4f46e5, #1e1b4b)', frame: '#f8fafc' },
+          { name: 'ذهبي عاكس', bg: 'linear-gradient(135deg, #eab308, #0284c7)', frame: '#f8fafc' }
+        ]
+      },
+      {
+        id: 'type2',
+        name: 'axnev — النوع 2',
+        price: 1500,
+        desc: 'التشكيلة الأوسع والأكثر طلباً، عدسات عاكسة متوفرة بـ 9 ألوان.',
+        colors: [
+          { name: 'طيف أرجواني', bg: 'linear-gradient(135deg, #9333ea, #2563eb)', frame: '#64748b' },
+          { name: 'قوس قزح أخضر', bg: 'linear-gradient(135deg, #10b981, #3b82f6, #9333ea)', frame: '#d9f99d' },
+          { name: 'أزرق محيطي', bg: 'linear-gradient(135deg, #0ea5e9, #1d4ed8)', frame: '#1e293b' },
+          { name: 'أسود مطفي', bg: 'linear-gradient(135deg, #334155, #09090b)', frame: '#18181b' },
+          { name: 'برتقالي / أزرق', bg: 'linear-gradient(135deg, #f97316, #eab308, #0ea5e9)', frame: '#334155' },
+          { name: 'ناري عاكس', bg: 'linear-gradient(135deg, #ea580c, #facc15)', frame: '#f97316' },
+          { name: 'سماوي فضي', bg: 'linear-gradient(135deg, #bae6fd, #38bdf8)', frame: '#f8fafc' },
+          { name: 'غروب أحمر', bg: 'linear-gradient(135deg, #ef4444, #f59e0b, #38bdf8)', frame: '#f8fafc' },
+          { name: 'فضي مرآة', bg: 'linear-gradient(135deg, #cbd5e1, #9333ea, #10b981)', frame: '#f8fafc' }
+        ]
+      },
+      {
+        id: 'type3',
+        name: 'axnev — النوع 3',
+        price: 2000,
+        desc: 'النسخة الخاصة الأعلى جودة وحماية، متوفرة بلون واحد مميز.',
+        colors: [
+          { name: 'طيف ليلي خاص', bg: 'linear-gradient(135deg, #10b981, #4f46e5, #111827)', frame: '#09090b' }
+        ]
+      }
+    ];
+
+    const selectedColors = { type1: 0, type2: 0, type3: 0 };
+    let currentFilter = 'all';
+    let cart = [];
+
+    function populateWilayas() {
+      const select = document.getElementById('customerWilaya');
+      WILAYAS.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = w;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderProducts(filter = currentFilter) {
+      currentFilter = filter;
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = '';
+
+      const list = filter === 'all' ? products : products.filter(p => p.id === filter);
+
+      list.forEach(p => {
+        const cIndex = selectedColors[p.id];
+        const activeColor = p.colors[cIndex];
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="img-box">
+            <span class="badge">${p.colors.length} ${p.colors.length === 1 ? 'لون' : 'ألوان'}</span>
+            <div class="glasses-preview" style="background: ${activeColor.bg}; border-color: ${activeColor.frame};"></div>
+          </div>
+          <div class="card-header">
+            <div class="card-title">${p.name}</div>
+            <div class="price">${p.price} DA</div>
+          </div>
+          <p class="card-desc">${p.desc}</p>
+          <div>
+            <div class="colors-label">اللون المختار: <strong style="color:#fff">${activeColor.name}</strong></div>
+            <div class="swatches">
+              ${p.colors.map((c, idx) => `
+                <div class="swatch ${idx === cIndex ? 'selected' : ''}"
+                     style="background: ${c.bg}"
+                     title="${c.name}"
+                     onclick="selectColor('${p.id}', ${idx})"></div>
+              `).join('')}
+            </div>
+          </div>
+          <button class="add-btn" type="button" onclick="addToCart('${p.id}')">أضف إلى السلة</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectColor(productId, colorIndex) {
+      selectedColors[productId] = colorIndex;
+      renderProducts(currentFilter);
+    }
+
+    function filterProducts(type, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(type);
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      const color = product.colors[selectedColors[productId]];
+      cart.push({ name: product.name, color: color.name, price: product.price });
+      document.getElementById('formError').textContent = '';
+      updateCartUI();
+      document.getElementById('cartOverlay').classList.add('open');
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').textContent = cart.length;
+      const itemsEl = document.getElementById('cartItems');
+      const totalEl = document.getElementById('cartTotal');
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = '<p style="color: var(--text-muted); text-align: center;">السلة فارغة حالياً</p>';
+        totalEl.textContent = '0 DA';
+        return;
+      }
+
+      let total = 0;
+      itemsEl.innerHTML = cart.map((item, i) => {
+        total += item.price;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong><br>
+              <small style="color: var(--text-muted)">${item.color} — ${item.price} DA</small>
+            </div>
+            <button class="remove-btn" type="button" onclick="removeFromCart(${i})">حذف</button>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.textContent = total + ' DA';
+    }
+
+    function toggleCart() {
+      document.getElementById('cartOverlay').classList.toggle('open');
+    }
+
+    function handleOverlayClick(event) {
+      if (event.target.id === 'cartOverlay') toggleCart();
+    }
+
+    function checkout() {
+      const errorEl = document.getElementById('formError');
+
+      if (cart.length === 0) {
+        errorEl.textContent = 'أضف منتجاً واحداً على الأقل إلى السلة.';
+        return;
+      }
+
+      const name = document.getElementById('customerName').value.trim();
+      const phoneRaw = document.getElementById('customerPhone').value.trim();
+      const phoneDigits = phoneRaw.replace(/\D/g, '');
+      const wilaya = document.getElementById('customerWilaya').value.trim();
+      const commune = document.getElementById('customerCommune').value.trim();
+
+      if (!name || phoneDigits.length < 9 || !wilaya || !commune) {
+        errorEl.textContent = 'يرجى ملء الاسم الكامل، رقم هاتف صحيح، الولاية، والبلدية.';
+        return;
+      }
+
+      errorEl.textContent = '';
+
+      let total = 0;
+      const lines = cart.map(item => {
+        total += item.price;
+        return `• ${item.name} (${item.color}) — ${item.price} DA`;
+      });
+
+      const message = [
+        'طلب جديد من متجر axnev:',
+        ...lines,
+        `المجموع: ${total} DA`,
+        '',
+        `الاسم: ${name}`,
+        `الهاتف: ${phoneRaw}`,
+        `الولاية: ${wilaya}`,
+        `البلدية: ${commune}`
+      ].join('\n');
+
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    populateWilayas();
+    renderProducts();
+  </script>
+</body>
+</html>
